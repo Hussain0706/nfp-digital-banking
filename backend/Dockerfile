@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM eclipse-temurin:21-jdk AS builder
+FROM eclipse-temurin:25-jdk AS builder
 WORKDIR /build
 
 COPY .mvn/ .mvn/
@@ -11,7 +11,7 @@ COPY src/ src/
 RUN ./mvnw -B package -DskipTests \
     && find target -maxdepth 1 -type f -name '*.jar' ! -name '*.original' -exec cp {} target/app.jar \;
 
-FROM eclipse-temurin:21-jre AS runtime
+FROM eclipse-temurin:25-jre AS runtime
 WORKDIR /app
 
 RUN apt-get update \
