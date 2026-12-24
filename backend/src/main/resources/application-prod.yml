@@ -1,6 +1,10 @@
 spring:
   flyway:
     locations: classpath:db/migration
+  datasource:
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:4}
+      minimum-idle: ${DB_POOL_MIN:1}
 
 management:
   endpoints:

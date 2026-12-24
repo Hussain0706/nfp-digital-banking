@@ -1,0 +1,19 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://nfp-banking-api-hussain0706.onrender.com/api/:path*"
+    },
+    {
+      "source": "/actuator/health",
+      "destination": "https://nfp-banking-api-hussain0706.onrender.com/actuator/health"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}

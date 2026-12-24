@@ -27,7 +27,7 @@ COPY --from=builder --chown=app:app /build/target/app.jar /app/app.jar
 USER app
 EXPOSE 8080
 
-ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -Duser.timezone=UTC"
+ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:InitialRAMPercentage=25.0 -XX:MaxRAMPercentage=55.0 -XX:+UseSerialGC -Xss512k -Duser.timezone=UTC"
 
 HEALTHCHECK --interval=15s --timeout=5s --start-period=45s --retries=5 \
     CMD curl -fsS http://localhost:${PORT:-8080}/actuator/health || exit 1
