@@ -6,6 +6,24 @@ A full-stack **Digital Banking Management System** built with **Java 21**, **Spr
 
 ---
 
+## Screenshots
+
+### Customer Overview Dashboard
+![NFP Customer Overview Dashboard](docs/screenshots/customer-overview.png)
+
+### Beneficiary Management
+![Add New Beneficiary Screen](docs/screenshots/beneficiary-form.png)
+
+### 3-Step Onboarding & Email OTP Verification
+| Step 1 — Personal Profile | Step 2 — Email Verification |
+| --- | --- |
+| ![Registration Step 1](docs/screenshots/register-step1.png) | ![Email OTP Verification](docs/screenshots/register-otp.png) |
+
+### NFP Design System & UI Primitives
+![NFP Design Styleguide](docs/screenshots/styleguide-page.png)
+
+---
+
 ## System Architecture
 
 ```mermaid
