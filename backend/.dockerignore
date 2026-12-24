@@ -1,0 +1,7 @@
+target/
+!target/
+uploads/
+.git/
+*.log
+*.iml
+.idea/

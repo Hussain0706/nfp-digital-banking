@@ -1,0 +1,794 @@
+{
+  "info": {
+    "name": "Meridian Trust Bank API (v1)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Simulated Digital Banking Management System API collection. Modules 2 & 4."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "accessToken", "value": "" },
+    { "key": "employeeToken", "value": "" },
+    { "key": "accountId", "value": "" },
+    { "key": "kycDocId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"email\": \"{{customerEmail}}\",\n  \"phone\": \"+919876543210\",\n  \"password\": \"{{customerPassword}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Email OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/verify-otp",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"otp\": \"000000\"\n}" }
+          }
+        },
+        {
+          "name": "Login Customer (Saves accessToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.environment.set('accessToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customerEmail}}\",\n  \"password\": \"{{customerPassword}}\"\n}" }
+          }
+        },
+        {
+          "name": "Login Demo Employee (Saves employeeToken)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  pm.environment.set('employeeToken', pm.response.json().accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"employee@meridianbank.example.com\",\n  \"password\": \"Employee!2026Bank\"\n}" }
+          }
+        },
+        {
+          "name": "Set Transaction PIN",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/security/pin",
+            "body": { "mode": "raw", "raw": "{\n  \"pin\": \"4829\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "X-Requested-With", "value": "MeridianBank" }],
+            "url": "{{baseUrl}}/api/v1/auth/refresh"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "KYC & Accounts",
+      "item": [
+        {
+          "name": "Upload Placeholder KYC Document",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/kyc/documents",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "documentType", "value": "IDENTITY_CARD", "type": "text" },
+                { "key": "documentNumberMasked", "value": "DOC-XXXX-4821", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Request Savings Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/accounts"
+          }
+        },
+        {
+          "name": "List My Accounts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/accounts"
+          }
+        },
+        {
+          "name": "Reveal Full Account Number (PIN)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/accounts/{{accountId}}/reveal",
+            "body": { "mode": "raw", "raw": "{\n  \"pin\": \"4829\"\n}" }
+          }
+        },
+        {
+          "name": "Employee: Pending KYC Queue",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{employeeToken}}" }],
+            "url": "{{baseUrl}}/api/v1/employee/kyc/pending"
+          }
+        },
+        {
+          "name": "Employee: Approve KYC",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{employeeToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/kyc/{{kycDocId}}/decision",
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"Verified placeholder identity document\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Demo Cash Desk & Dashboard",
+      "item": [
+        {
+          "name": "Demo Deposit (₹5,000.00)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/deposit",
+            "body": { "mode": "raw", "raw": "{\n  \"accountPublicId\": \"{{accountId}}\",\n  \"amount\": \"5000.00\",\n  \"description\": \"Demo cash desk deposit\",\n  \"category\": \"Cash Desk\"\n}" }
+          }
+        },
+        {
+          "name": "Demo Withdrawal (₹2,000.00)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/transactions/withdraw",
+            "body": { "mode": "raw", "raw": "{\n  \"accountPublicId\": \"{{accountId}}\",\n  \"amount\": \"2000.00\",\n  \"description\": \"Demo cash desk withdrawal\",\n  \"category\": \"ATM Cash\"\n}" }
+          }
+        },
+        {
+          "name": "Get Customer Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Beneficiaries",
+      "item": [
+        {
+          "name": "Add Beneficiary",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/beneficiaries",
+            "body": { "mode": "raw", "raw": "{\n  \"beneficiaryName\": \"Priya Nair\",\n  \"accountNumber\": \"000100000000\",\n  \"ifscCode\": \"MTBK0000001\",\n  \"nickname\": \"Priya\"\n}" }
+          }
+        },
+        {
+          "name": "List Beneficiaries",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/beneficiaries"
+          }
+        },
+        {
+          "name": "Delete Beneficiary",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/beneficiaries/{{beneficiaryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "item": [
+        {
+          "name": "Execute Internal Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"fromAccountPublicId\": \"{{accountId}}\",\n  \"beneficiaryPublicId\": \"{{beneficiaryId}}\",\n  \"amount\": \"5000.00\",\n  \"description\": \"Monthly retainer\",\n  \"category\": \"Services\",\n  \"pin\": \"4829\"\n}" }
+          }
+        },
+        {
+          "name": "Get Transfer Limits",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/transfers/limits"
+          }
+        },
+        {
+          "name": "Get Transfer History",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/transfers/history?page=0&size=10"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions & Statements",
+      "item": [
+        {
+          "name": "Search & Filter Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/transactions?page=0&size=12"
+          }
+        },
+        {
+          "name": "Get Transaction Detail",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txReference}}"
+          }
+        },
+        {
+          "name": "Download PDF Receipt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/transactions/{{txReference}}/receipt"
+          }
+        },
+        {
+          "name": "Statement Summary Preview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/statements/summary?fromDate=2026-12-01&toDate=2026-12-31"
+          }
+        },
+        {
+          "name": "Download PDF Statement",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/statements/download?fromDate=2026-12-01&toDate=2026-12-31"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Profile, Security & Notifications",
+      "item": [
+        {
+          "name": "Get Profile & Security Events",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/profile"
+          }
+        },
+        {
+          "name": "Update Personal Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/profile",
+            "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Aarav\",\n  \"lastName\": \"Sharma\",\n  \"phone\": \"+919876543210\",\n  \"city\": \"Bengaluru\",\n  \"state\": \"Karnataka\",\n  \"postalCode\": \"560038\"\n}" }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/profile/change-password",
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"Customer!2026Bank\",\n  \"newPassword\": \"CustomerNew!2026Bank\"\n}" }
+          }
+        },
+        {
+          "name": "Request PIN Reset OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/security/pin/reset-otp"
+          }
+        },
+        {
+          "name": "Reset PIN With OTP",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/security/pin/reset",
+            "body": { "mode": "raw", "raw": "{\n  \"otp\": \"123456\",\n  \"newPin\": \"7391\"\n}" }
+          }
+        },
+        {
+          "name": "List Active Sessions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/security/sessions"
+          }
+        },
+        {
+          "name": "List Notifications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications?page=0&size=15"
+          }
+        },
+        {
+          "name": "Mark All Notifications Read",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/notifications/read-all"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employee Portal & Support",
+      "item": [
+        {
+          "name": "Search Customers (Masked PII)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/employee/customers?query=Aarav"
+          }
+        },
+        {
+          "name": "Freeze Customer Account",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/accounts/{{accountId}}/freeze",
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Suspicious rapid transfer sequence detected\"\n}" }
+          }
+        },
+        {
+          "name": "Request Account Unfreeze (Employee Maker)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/employee/accounts/{{accountId}}/unfreeze-requests",
+            "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Customer verified in branch with government ID\"\n}" }
+          }
+        },
+        {
+          "name": "Decide Unfreeze Request (Admin Checker)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/unfreeze-requests/{{unfreezeRequestId}}/decision",
+            "body": { "mode": "raw", "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"Verified branch identity evidence\"\n}" }
+          }
+        },
+        {
+          "name": "Create Support Ticket (Customer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/support/tickets",
+            "body": { "mode": "raw", "raw": "{\n  \"subject\": \"Question about daily limit\",\n  \"description\": \"Can I request a higher daily transfer cap?\",\n  \"priority\": \"NORMAL\"\n}" }
+          }
+        },
+        {
+          "name": "List Employee Ticket Inbox",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/employee/tickets?page=0&size=15"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Portal",
+      "item": [
+        {
+          "name": "Admin Dashboard Overview",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/dashboard"
+          }
+        },
+        {
+          "name": "Admin Customers Lookup",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/customers?q=&page=0&size=20"
+          }
+        },
+        {
+          "name": "Admin Platform Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/transactions?page=0&size=20"
+          }
+        },
+        {
+          "name": "Admin User Directory",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/users?page=0&size=20"
+          }
+        },
+        {
+          "name": "Provision Employee Account",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/employees",
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"officer2@meridianbank.test\",\n  \"password\": \"Staff!2026Strong\",\n  \"role\": \"EMPLOYEE\"\n}" }
+          }
+        },
+        {
+          "name": "Update User Status (Disable / Enable)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userPublicId}}/status",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"DISABLED\",\n  \"reason\": \"Administrative compliance hold\"\n}" }
+          }
+        },
+        {
+          "name": "Search Audit Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/audit-logs?action=ADMIN_SETTING_UPDATED&page=0&size=20"
+          }
+        },
+        {
+          "name": "List & Review Fraud Alerts",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/fraud-alerts?status=OPEN&page=0&size=20"
+          }
+        },
+        {
+          "name": "Review Fraud Alert",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/fraud-alerts/{{fraudAlertPublicId}}",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"DISMISSED\",\n  \"reviewNote\": \"Verified legitimate customer transfer\"\n}" }
+          }
+        },
+        {
+          "name": "List & Update System Settings",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/settings",
+            "body": { "mode": "raw", "raw": "{\n  \"settings\": [\n    { \"settingKey\": \"DEFAULT_DAILY_LIMIT\", \"settingValue\": \"250000.00\" }\n  ],\n  \"reason\": \"Quarterly limit review\"\n}" }
+          }
+        },
+        {
+          "name": "Financial Summary Report & CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/reports/summary"
+          }
+        },
+        {
+          "name": "Run Ledger Reconciliation Check",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/reconciliation"
+          }
+        },
+        {
+          "name": "Get Customer Transfer Limits",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userPublicId}}/limits"
+          }
+        },
+        {
+          "name": "Set Customer Custom Transfer Limits",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userPublicId}}/limits",
+            "body": { "mode": "raw", "raw": "{\n  \"perTransferLimit\": \"50000.00\",\n  \"dailyLimit\": \"150000.00\",\n  \"monthlyLimit\": \"600000.00\",\n  \"reason\": \"Verified salary tier adjustment\"\n}" }
+          }
+        },
+        {
+          "name": "Reset Customer Transfer Limits",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/api/v1/admin/users/{{userPublicId}}/limits"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 - Scheduled Transfers",
+      "item": [
+        {
+          "name": "Create Scheduled Transfer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/scheduled-transfers",
+            "body": { "mode": "raw", "raw": "{\n  \"fromAccountPublicId\": \"{{accountId}}\",\n  \"beneficiaryPublicId\": \"{{beneficiaryId}}\",\n  \"amount\": \"2500.00\",\n  \"frequency\": \"MONTHLY\",\n  \"nextRunAt\": \"2026-12-06T04:30:00Z\",\n  \"description\": \"Monthly SIP\",\n  \"category\": \"Investments\",\n  \"pin\": \"4829\"\n}" }
+          }
+        },
+        {
+          "name": "List Scheduled Transfers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/scheduled-transfers?page=0&size=20"
+          }
+        },
+        {
+          "name": "Pause Scheduled Transfer",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/scheduled-transfers/{{scheduledTransferId}}/pause"
+          }
+        },
+        {
+          "name": "Resume Scheduled Transfer",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/scheduled-transfers/{{scheduledTransferId}}/resume"
+          }
+        },
+        {
+          "name": "Cancel Scheduled Transfer",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/scheduled-transfers/{{scheduledTransferId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 - Fixed Deposits",
+      "item": [
+        {
+          "name": "Book Fixed Deposit",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/deposits/fixed",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccountPublicId\": \"{{accountId}}\",\n  \"principalAmount\": \"25000.00\",\n  \"tenureMonths\": 12,\n  \"pin\": \"4829\"\n}" }
+          }
+        },
+        {
+          "name": "List My Fixed Deposits",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/deposits/fixed?page=0&size=20"
+          }
+        },
+        {
+          "name": "Close / Withdraw Fixed Deposit",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/deposits/fixed/{{fixedDepositId}}/close"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 - Cards, Goals, Analytics & Preferences",
+      "item": [
+        {
+          "name": "Issue Virtual Debit Card",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/cards",
+            "body": { "mode": "raw", "raw": "{\n  \"accountPublicId\": \"{{accountId}}\",\n  \"cardLabel\": \"Online Shopping Card\",\n  \"dailyLimit\": \"25000.00\"\n}" }
+          }
+        },
+        {
+          "name": "Update Virtual Card Controls",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/cards/{{cardId}}/controls",
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"FROZEN\",\n  \"dailyLimit\": \"15000.00\",\n  \"onlinePaymentsEnabled\": false,\n  \"contactlessEnabled\": true,\n  \"internationalEnabled\": false\n}" }
+          }
+        },
+        {
+          "name": "Create Savings Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/savings-goals",
+            "body": { "mode": "raw", "raw": "{\n  \"sourceAccountPublicId\": \"{{accountId}}\",\n  \"name\": \"Emergency Fund\",\n  \"targetAmount\": \"25000.00\"\n}" }
+          }
+        },
+        {
+          "name": "Contribute to Savings Goal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/savings-goals/{{goalId}}/contribute",
+            "body": { "mode": "raw", "raw": "{\n  \"amount\": \"5000.00\",\n  \"pin\": \"4829\"\n}" }
+          }
+        },
+        {
+          "name": "Release & Cancel Savings Goal",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/savings-goals/{{goalId}}"
+          }
+        },
+        {
+          "name": "Get Spending Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+            "url": "{{baseUrl}}/api/v1/analytics/spending?months=6"
+          }
+        },
+        {
+          "name": "Update Notification Preferences",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{accessToken}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/notifications/preferences",
+            "body": { "mode": "raw", "raw": "{\n  \"preferences\": [\n    { \"eventType\": \"TRANSACTION_POSTED\", \"inAppEnabled\": true, \"emailEnabled\": false }\n  ]\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}

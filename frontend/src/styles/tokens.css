@@ -1,0 +1,31 @@
+:root {
+  /* Palette tokens */
+  --color-navy-950: #0a1628;
+  --color-navy-900: #0f2240;
+  --color-navy-700: #1e3a66;
+  --color-blue-600: #2f5da8;
+  --color-blue-100: #e3ebf7;
+  --color-paper: #f7f6f2;
+  --color-white: #ffffff;
+  --color-ink-900: #14202e;
+  --color-ink-600: #4a5868;
+  --color-ink-400: #8593a3;
+  --color-rule: #dde1e6;
+  --color-brass-500: #a8895a;
+
+  /* Muted semantic status colors */
+  --color-success: #1f7a4d;
+  --color-warning: #b7791f;
+  --color-danger: #b3261e;
+
+  /* Typography */
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  /* Radii & Motion */
+  --radius-control: 4px;
+  --radius-card: 6px;
+  --motion-duration: 160ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

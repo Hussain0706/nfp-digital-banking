@@ -1,0 +1,24 @@
+spring:
+  flyway:
+    locations: classpath:db/migration
+
+management:
+  health:
+    mail:
+      enabled: false
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false
+
+app:
+  bank:
+    demo-cash-desk-enabled: true
+  security:
+    cookie-secure: false
+    rate-limit-enabled: true

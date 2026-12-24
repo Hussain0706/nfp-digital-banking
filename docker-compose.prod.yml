@@ -1,0 +1,22 @@
+# Production override: removes public DB and Mailpit ports and binds app ports to loopback behind host Nginx + TLS.
+# Usage: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+services:
+  mysql:
+    ports: !reset []
+
+  mailpit:
+    ports: !reset []
+
+  backend:
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: ${DB_URL:-jdbc:mysql://mysql:3306/meridian_bank?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+
+  frontend:
+    ports:
+      - "127.0.0.1:3000:80"
